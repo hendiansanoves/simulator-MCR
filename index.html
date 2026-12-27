@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCR (Master Control Room)</title>
+<meta name="description" content="Game edukasi broadcasting. Halaman utamanya ruang MCR dengan switcher 3D yang bisa dimainkan: tombol program, preview, cut, auto, dan tuas transisi. Di permainannya, pemain menjadi switcher yang memilih kamera 1 sampai 6 dan transisinya saat siaran langsung berita, gelar wicara, dokumentasi pernikahan, dan konser pop punk, lalu bisa memutar ulang hasilnya. Studio 3D dengan multiview, nilai ketepatan potong, adu dua tim, dan laporan PDF. Permainan vision mixing, live TV director, multikamera untuk siswa SMK.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/ikon-192.png">
+<link rel="apple-touch-icon" href="img/ikon-192.png">
+<meta name="theme-color" content="#1d2324">
+<link rel="stylesheet" href="huruf/huruf.css">
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<main id="mcr">
+  <div id="mcr3d" role="application" aria-label="Switcher 3D. Tombol 1 sampai 8 memilih preview, spasi untuk CUT, A untuk AUTO, M W D untuk jenis transisi, J untuk judul, F untuk fade to black."><p id="petunjuk" aria-live="polite">Switcher ini bisa dimainkan. Tekan satu kamera di baris PREVIEW, lalu CUT atau tarik tuasnya.</p></div>
+  <footer>
+    <img src="img/logo-smkn7.png" alt="Logo SMK Negeri 7 Surakarta" width="84" height="82">
+    <div class="mj"><h1><b>MCR</b> (Master Control Room)</h1><p>Permainan switcher multikamera, Broadcasting dan Perfilman SMK Negeri 7 Surakarta</p></div>
+    <p class="dev">Pengembang<b>Noves Hendiansa, S.Sn.</b></p>
+    <button type="button" class="utama" id="masuk">Mulai bermain</button>
+  </footer>
+</main>
+
+<main id="menu" hidden>
+  <div class="lobi" id="hero">
+    <div class="judul"><h1>Ruang Kendali Siaran</h1><p>Enam kamera, satu siaran langsung. Kamu yang menentukan gambar mana yang dilihat penonton.</p></div>
+  </div>
+  <form class="konsol" id="form" novalidate>
+    <div class="sekolah"><img src="img/logo-smkn7.png" alt="Logo SMK Negeri 7 Surakarta" width="44" height="43"><div><b>SMK Negeri 7 Surakarta</b><span>Broadcasting dan Perfilman</span></div><button type="button" class="tbl" id="keMcr">Ke MCR</button></div>
+    <div class="pilih" id="mode" role="group" aria-label="Cara main"><button type="button" data-m="solo" aria-pressed="true">Main sendiri</button><button type="button" data-m="tim" aria-pressed="false">Adu 2 tim</button></div>
+    <div class="dua" id="isiSolo"><label>Nama<input id="nama" maxlength="50" autocomplete="name"></label><label>Kelas<input id="kelas" maxlength="30"></label></div>
+    <div class="dua" id="isiTim" hidden><label>Tim pertama<input id="timA" maxlength="30"></label><label>Tim kedua<input id="timB" maxlength="30"></label></div>
+    <p class="galat" id="galat" role="alert"></p>
+    <h2>Tingkat kesulitan</h2>
+    <div class="pilih tiga" id="tingkat" role="group" aria-label="Tingkat kesulitan"><button type="button">Mudah</button><button type="button">Sedang</button><button type="button">Sulit</button></div>
+    <p class="ket1" id="ketTingkat"></p>
+    <h2>Pilih acara</h2>
+    <div class="acara" id="acara"></div>
+    <label class="cek"><input type="checkbox" id="pro"> <span>Pakai PREVIEW dulu, lalu TAKE, seperti switcher sungguhan</span></label>
+    <p class="kredit">Pengembang: <b>Noves Hendiansa, S.Sn.</b></p>
+  </form>
+</main>
+
+<main id="ruang" hidden>
+  <header>
+    <button type="button" class="tbl" id="keluar">Keluar</button>
+    <div class="nama"><b id="hAcara"></b><span id="hPemain"></span></div>
+    <span class="lampu" id="lampu">Siap</span>
+    <div class="rating"><span>Rating penonton</span><div><i id="rBar"></i></div><b id="rNum">70</b></div>
+    <div class="skor"><span>Skor</span><b id="skor">0</b></div>
+    <button type="button" class="tbl suara" id="suara" aria-pressed="true">Suara</button>
+    <button type="button" class="tbl" id="jeda">Jeda</button>
+  </header>
+
+  <section class="papan" id="siar">
+    <div class="mon pvwM" id="pvwMon"><div class="bars" id="barsPvw"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="lbl">PREVIEW</span></div>
+    <div class="mon pgm" id="pgm">
+      <div class="bars" id="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <span class="lbl">PROGRAM</span>
+      <div class="hitung" id="hitung" hidden></div>
+      <div class="vonis" id="vonis" aria-live="assertive"></div>
+      <div class="cg" id="cg"><b></b><span></span></div>
+    </div>
+    <div class="teks">
+      <div class="aba" id="aba" aria-live="polite"><span>Pengarah acara</span><p id="abaTeks"></p></div>
+      <div class="ucap"><b id="siapa"></b><p id="ucapan"></p></div>
+      <div class="rundown" id="rundown" aria-label="Rundown"></div>
+    </div>
+  </section>
+  <section class="brief" id="brief" hidden></section>
+
+  <section class="meja" aria-label="Meja switcher">
+    <div class="dasar" id="dasar"></div>
+    <div class="bank" id="bank"></div>
+    <div class="kendali">
+      <div class="trans" id="trans" role="group" aria-label="Transisi"><button type="button" class="tut" data-j="cut">CUT</button><button type="button" class="tut" data-j="mix">MIX</button><button type="button" class="tut" data-j="wipe">WIPE</button><button type="button" class="tut" data-j="dip">DIP</button></div>
+      <div class="aksiMeja"><button type="button" class="tut ambil" id="take" hidden>TAKE</button><button type="button" class="tut" id="btnCg">NAMA</button></div>
+    </div>
+  </section>
+  <div class="tutup" id="lapisJeda" hidden><div class="kotak"><h2>Siaran dijeda</h2><p>Penonton melihat gambar terakhir.</p><div class="aksi"><button type="button" class="utama" id="lanjut">Lanjutkan</button><button type="button" id="ulangJeda">Ulang dari awal</button></div></div></div>
+</main>
+
+<main id="hasil" hidden></main>
+
+<main id="ulangan" hidden>
+  <header>
+    <button type="button" class="tbl" id="uTutup">Kembali ke hasil</button>
+    <div class="nama"><b id="uJudul"></b><span id="uPemain"></span></div>
+    <button type="button" class="tbl suara" id="uSuara" aria-pressed="true">Suara</button>
+  </header>
+  <section class="layar">
+    <div class="mon pgm" id="uMon"><div class="bars" id="uBars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="lbl">PUTAR ULANG</span><div class="cg" id="uCg"><b></b><span></span></div></div>
+    <div class="uKet" id="uKet"></div>
+  </section>
+  <section class="pemutar" aria-label="Pemutar">
+    <div class="garis"><div class="lajur"><div id="uLajur"></div></div><input type="range" id="uGeser" min="0" max="90" step="0.1" value="0" aria-label="Posisi putar ulang"></div>
+    <div class="tombolU"><button type="button" class="tut" id="uMundur" aria-label="Mundur 5 detik">-5</button><button type="button" class="tut ambil" id="uMain">Putar</button><button type="button" class="tut" id="uMaju" aria-label="Maju 5 detik">+5</button><b id="uJam"></b><div class="pilih" id="uVersi" role="group" aria-label="Versi siaran"></div></div>
+  </section>
+</main>
+<div id="info" role="status"></div>
+
+<script src="pustaka/three.min.js"></script>
+<script src="pustaka/jspdf.umd.min.js"></script>
+<script src="studio.js"></script>
+<script src="acara.js"></script>
+<script src="mcr.js"></script>
+<script src="game.js"></script>
+<script async src="musik/lagu-mars.js"></script>
+<script async src="musik/suara-berita.js"></script>
+<script async src="musik/suara-kopi.js"></script>
+<script async src="musik/suara-nikah.js"></script>
+<script src="offline.js"></script>
+</body>
+</html>
